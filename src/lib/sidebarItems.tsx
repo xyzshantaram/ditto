@@ -168,7 +168,7 @@ export const SIDEBAR_ITEMS: SidebarItemDef[] = [
     requiresAuth: true,
   },
   { id: "changelog", label: "Changelog", path: "/changelog", icon: ScrollText },
-  { id: "tiles", label: "Tiles", path: "/tiles", icon: LayoutGrid },
+  { id: "tiles", label: "Widgets", path: "/widgets", icon: LayoutGrid },
   {
     id: "letters",
     label: "Letters",
