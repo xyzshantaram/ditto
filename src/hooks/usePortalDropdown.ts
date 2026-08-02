@@ -1,10 +1,15 @@
 import { useEffect, useCallback, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
-interface DropdownPosition {
-  top: number;
-  left: number;
-}
+/**
+ * Fixed-position anchor for the dropdown. Below the caret the element is
+ * anchored by its top edge (`top`); when flipped above the caret it is
+ * anchored by its bottom edge (`bottom`, a CSS distance from the viewport
+ * bottom) so a short result list still touches the caret line.
+ */
+export type DropdownPosition =
+  | { top: number; left: number }
+  | { bottom: number; left: number };
 
 interface UsePortalDropdownOptions {
   /** Ref to the textarea the dropdown is anchored to. */
@@ -47,17 +52,25 @@ export function usePortalDropdown({
 
       const lineHeight = parseFloat(window.getComputedStyle(textarea).lineHeight) || 20;
       const rect = textarea.getBoundingClientRect();
-      const top = rect.top + caretCoords.top - textarea.scrollTop + lineHeight + 4;
+      const caretTop = rect.top + caretCoords.top - textarea.scrollTop;
+      const top = caretTop + lineHeight + 4;
       const left = rect.left + Math.max(0, Math.min(caretCoords.left, textarea.clientWidth - dropdownWidth));
+      const clampedLeft = Math.max(8, Math.min(left, window.innerWidth - dropdownWidth - 8));
 
       // If the dropdown would overflow the bottom of the viewport, flip above
-      const flippedTop = rect.top + caretCoords.top - textarea.scrollTop - dropdownHeight - 4;
+      const flippedTop = caretTop - dropdownHeight - 4;
       const useFlipped = top + dropdownHeight > window.innerHeight && flippedTop > 0;
 
-      return {
-        top: useFlipped ? flippedTop : top,
-        left: Math.max(8, Math.min(left, window.innerWidth - dropdownWidth - 8)),
-      };
+      if (useFlipped) {
+        // Anchor by the bottom edge at the caret line instead of computing a
+        // top offset from the assumed dropdownHeight: the rendered box is
+        // capped at max-h, not fixed at that height, so a short result list
+        // must still grow upward from the caret.
+        const bottom = window.innerHeight - (caretTop - 4);
+        return { bottom, left: clampedLeft };
+      }
+
+      return { top, left: clampedLeft };
     },
     [textareaRef, dropdownHeight, dropdownWidth],
   );
