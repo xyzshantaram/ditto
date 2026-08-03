@@ -7,7 +7,7 @@ import { EmojifiedText } from '@/components/CustomEmoji';
 import { useSearchProfiles, type SearchProfile } from '@/hooks/useSearchProfiles';
 import { useNip05Verify } from '@/hooks/useNip05Verify';
 import { cn } from '@/lib/utils';
-import { usePortalDropdown, type DropdownPosition } from '@/hooks/usePortalDropdown';
+import { usePortalDropdown, dropdownPositionStyle, type DropdownPosition } from '@/hooks/usePortalDropdown';
 
 interface MentionAutocompleteProps {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -261,16 +261,12 @@ export function MentionAutocomplete({
     return null;
   }
 
-  const dropdownStyle = 'bottom' in dropdownPos
-    ? { bottom: dropdownPos.bottom, left: dropdownPos.left }
-    : { top: dropdownPos.top, left: dropdownPos.left };
-
   const dropdown = (
     <div
       ref={dropdownRef}
       data-autocomplete-dropdown
       className="fixed z-[300] w-[280px] rounded-xl border border-border bg-popover shadow-lg overflow-hidden animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150 pointer-events-auto"
-      style={dropdownStyle}
+      style={dropdownPositionStyle(dropdownPos)}
     >
       <div ref={listRef} className="max-h-[240px] overflow-y-auto py-1">
         {profiles.map((profile, index) => (

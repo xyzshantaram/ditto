@@ -1,4 +1,4 @@
-import { useEffect, useCallback, type RefObject } from 'react';
+import { useEffect, useCallback, type CSSProperties, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
@@ -10,6 +10,11 @@ import { createPortal } from 'react-dom';
 export type DropdownPosition =
   | { top: number; left: number }
   | { bottom: number; left: number };
+
+/** Turn a `DropdownPosition` into the inline style its `top`/`bottom` case needs. */
+export function dropdownPositionStyle(pos: DropdownPosition): CSSProperties {
+  return 'bottom' in pos ? { bottom: pos.bottom, left: pos.left } : { top: pos.top, left: pos.left };
+}
 
 interface UsePortalDropdownOptions {
   /** Ref to the textarea the dropdown is anchored to. */

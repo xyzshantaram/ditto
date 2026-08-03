@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { CustomEmojiImg } from '@/components/CustomEmoji';
 import { cn } from '@/lib/utils';
 import { useCustomEmojis, type CustomEmoji } from '@/hooks/useCustomEmojis';
-import { usePortalDropdown, type DropdownPosition } from '@/hooks/usePortalDropdown';
+import { usePortalDropdown, dropdownPositionStyle, type DropdownPosition } from '@/hooks/usePortalDropdown';
 
 interface EmojiData {
   id: string;
@@ -394,16 +394,12 @@ export function EmojiShortcodeAutocomplete({
     return null;
   }
 
-  const dropdownStyle = 'bottom' in dropdownPos
-    ? { bottom: dropdownPos.bottom, left: dropdownPos.left }
-    : { top: dropdownPos.top, left: dropdownPos.left };
-
   const dropdown = (
     <div
       ref={dropdownRef}
       data-autocomplete-dropdown
       className="fixed z-[300] w-[280px] rounded-xl border border-border bg-popover shadow-lg overflow-hidden animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-150 pointer-events-auto"
-      style={dropdownStyle}
+      style={dropdownPositionStyle(dropdownPos)}
     >
       <div ref={listRef} className="max-h-[280px] overflow-y-auto py-1">
         {results.map((emoji, index) => (
